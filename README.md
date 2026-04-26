@@ -2,6 +2,12 @@
 
 一个用于 Obsidian + Codex / Claude Code / Claudian 的本地 Markdown 知识工程 starter kit。它只保存系统规则、模板、MOC、Dataview 和 agent skills，不保存真实公司知识。
 
+## 背景与定位
+
+这个模板参考了 “LLM Wiki / Karpathy LLM Wiki” 一类实践：把 LLM 当作知识库维护助手，让它把网页、聊天、视频字幕、手写笔记和本地文档逐步整理成可链接、可复核、可长期演化的 Markdown Wiki。
+
+它不是全自动同步工具，也不是向量数据库或完整 RAG 系统。默认工作方式是本地优先、半自动：你把资料放进 `01-inbox/`，再让 Claudian、Codex 或 Claude Code 按规则先给出入库计划，确认后再修改文件。
+
 ## 快速使用
 
 ### 新建空 vault
@@ -32,8 +38,10 @@ robocopy $src $dst /E /XD .git .obsidian .claudian .backup /XC /XN /XO
 1. 模板目录设置为 `99-templates`。
 2. 启用 Core Templates，日期格式建议设为 `YYYY-MM-DD`。
 3. 安装并启用 Dataview。
-4. 使用 Claudian、Codex 或 Claude Code 时，先读 `AGENTS.md` / `CLAUDE.md`。
-5. 从 `01-inbox/` 放入 3-5 条非敏感公开资料开始测试。
+4. 建议开启 Internal links / Wikilinks 相关设置，保持 `[[页面名]]` 链接风格。
+5. Web Clipper 建议先保存到 `01-inbox/web/`，不要直接写正式 Wiki。
+6. 使用 Claudian、Codex 或 Claude Code 时，先读 `AGENTS.md` / `CLAUDE.md`。
+7. 从 `01-inbox/` 放入 3-5 条非敏感公开资料开始测试。
 
 ## 核心机制
 
@@ -104,6 +112,19 @@ flowchart TD
 * 单篇资料入库：放入 `01-inbox/`，调用 `obsidian-ingest`，先出计划，确认后再修改。
 * 每周维护：查看 `30-dataview/`，调用 `obsidian-lint`，处理待复核、冲突、孤立页面和低信心页面。
 * 查询知识库：调用 `obsidian-query`，先索引、再 MOC、再相关 Wiki 页面，不一开始全库扫描。
+
+## 常见入口
+
+| 来源 | 建议入口 | 说明 |
+| --- | --- | --- |
+| 网页 / 博客 | `01-inbox/web/` | Web Clipper 先抓原文和元数据，LLM 再判断入库方式 |
+| Chat LLM 短答案 | `01-inbox/chat/` | 优先合并到已有页面，避免碎片文件泛滥 |
+| Bilibili / 视频 | `01-inbox/video/` | 先保存链接、标题、字幕或人工摘要，再让 LLM 提取长期知识 |
+| 手写笔记 | `01-inbox/manual/` | 保留原始表述，LLM 只做结构化建议 |
+| Word / Markdown 文档 | `01-inbox/documents/` | 公司或隐私文档只在合规本地环境处理 |
+| 图片 / 附件 | `02-sources/assets/` | 默认不提交 GitHub，只作为本地证据 |
+
+更细的入口规则见 `00-system/workflows.md`。
 
 ## 页面类型
 
