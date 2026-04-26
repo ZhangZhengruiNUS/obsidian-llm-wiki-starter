@@ -1,0 +1,26 @@
+---
+title: 文档标题
+type: source
+source_type: document
+status: inbox
+created: 2026-04-27
+updated: 2026-04-27
+file_origin: 
+tags:
+  - type/source
+  - source/document
+---
+
+# 文档标题
+
+## 来源
+
+## 文档结构
+
+## 原文 / 摘录
+
+## 关键观点
+
+## 可能相关页面
+
+## 入库意图
