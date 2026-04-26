@@ -3,8 +3,8 @@ title: 文档标题
 type: source
 source_type: document
 status: inbox
-created: 2026-04-27
-updated: 2026-04-27
+created: "{{date}}"
+updated: "{{date}}"
 file_origin: 
 tags:
   - type/source

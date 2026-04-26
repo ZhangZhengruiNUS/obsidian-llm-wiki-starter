@@ -1,16 +1,48 @@
 # LLM Wiki Vault Template
 
-这是一个用于 Obsidian + Codex / Claude Code / Claudian 的本地 Markdown 知识工程模板。
+一个用于 Obsidian + Codex / Claude Code / Claudian 的本地 Markdown 知识工程 starter kit。它只保存系统规则、模板、MOC、Dataview 和 agent skills，不保存真实公司知识。
 
-## 核心原则
+## 快速使用
 
-* 原始资料保留，不随意改写
-* 正式知识页可以被 LLM 维护
-* 短知识优先合并，不滥建文件
-* 每次入库都要判断重复、补充、冲突或新主题
-* 每次修改都要更新索引和日志
-* 敏感资料不得上传外部云服务
-* Git 仓库只保存系统模板，不保存公司内部知识内容
+### 新建空 vault
+
+目标路径是空文件夹时，直接 clone：
+
+```powershell
+git clone git@github.com:ZhangZhengruiNUS/obsidian-llm-wiki-starter.git "D:\Obsidian\My Wiki"
+```
+
+然后用 Obsidian 打开该文件夹。
+
+### 接入已有 vault
+
+不要直接 clone 到已有笔记目录。先 clone 到临时目录，再只复制缺失的模板文件：
+
+```powershell
+$src = "$env:TEMP\obsidian-llm-wiki-starter"
+$dst = "D:\Obsidian\Existing Wiki"
+git clone https://github.com/ZhangZhengruiNUS/obsidian-llm-wiki-starter.git $src
+robocopy $src $dst /E /XD .git .obsidian .claudian .backup /XC /XN /XO
+```
+
+`/XC /XN /XO` 会避免覆盖已有文件。如果目标 vault 已经使用 Git，复制后先检查 `git status`，再决定是否纳入你自己的仓库。
+
+### Obsidian 设置
+
+1. 模板目录设置为 `99-templates`。
+2. 启用 Core Templates，日期格式建议设为 `YYYY-MM-DD`。
+3. 安装并启用 Dataview。
+4. 使用 Claudian、Codex 或 Claude Code 时，先读 `AGENTS.md` / `CLAUDE.md`。
+5. 从 `01-inbox/` 放入 3-5 条非敏感公开资料开始测试。
+
+## 核心机制
+
+* 原始资料进入 `01-inbox/` 和 `02-sources/`，正式知识进入 `10-wiki/`。
+* LLM 每次入库先判断 duplicate / supplement / conflict / new-topic / needs-review。
+* 短知识优先合并，不为每个碎片新建文件。
+* 与旧知识冲突时保留冲突说明，不直接覆盖旧结论。
+* 每次修改都更新 `00-system/index.md`、`00-system/log.md` 和相关 MOC。
+* 不确定内容写入 `00-system/inbox-review.md`，并标记 `review: true`。
 
 ## 系统架构
 
@@ -52,7 +84,7 @@ flowchart TD
   J -->|否| K[生成知识缺口 / 写入待复核]
 ```
 
-## 目录说明
+## 目录
 
 | 目录 | 用途 |
 | --- | --- |
@@ -67,22 +99,11 @@ flowchart TD
 | `99-templates/` | Obsidian 页面模板 |
 | `.claude/skills/` | 自定义 agent skills |
 
-## 推荐日常工作流
+## 日常工作流
 
-* 单篇资料入库：放入 `01-inbox/`，使用 `obsidian-ingest` 先给出计划，再判断 duplicate / supplement / conflict / new-topic / needs-review，确认后更新 Wiki、索引、日志和 MOC。
-* 每周维护：查看 Dataview，使用 `obsidian-lint` 生成报告，处理待复核、冲突、孤立页面和低信心页面。
-
-## 核心规则
-
-* 新资料先进 `01-inbox/`
-* 原始资料进 `02-sources/`
-* 长期知识进 `10-wiki/`
-* 不确定内容写入 `00-system/inbox-review.md`
-* 所有正式页面必须有 YAML frontmatter
-* 所有修改必须更新 `00-system/log.md`
-* 短 chat 优先合并到已有页面
-* 与旧知识冲突时，不直接覆盖，必须保留冲突说明
-* 不确定就标记 `review: true`
+* 单篇资料入库：放入 `01-inbox/`，调用 `obsidian-ingest`，先出计划，确认后再修改。
+* 每周维护：查看 `30-dataview/`，调用 `obsidian-lint`，处理待复核、冲突、孤立页面和低信心页面。
+* 查询知识库：调用 `obsidian-query`，先索引、再 MOC、再相关 Wiki 页面，不一开始全库扫描。
 
 ## 页面类型
 
@@ -109,7 +130,7 @@ flowchart TD
 | deprecated | 已过时 |
 | archived | 归档 |
 
-## 安全说明
+## 安全边界
 
 * 这是模板仓库，不应该包含真实公司知识
 * 不要把公司资料 push 到外部 GitHub
@@ -118,7 +139,9 @@ flowchart TD
 * 如需使用 LLM，必须遵守公司安全规范
 * 建议公司内部使用私有 Git 或本地 Git
 
-## 推荐 Agent 分工
+默认 `.gitignore` 会忽略 `01-inbox/`、`02-sources/`、`40-outputs/` 和 `90-archive/` 中的真实内容，只保留 README 与 `.gitkeep`。
+
+## Agent 分工
 
 | 场景 | 推荐 Agent |
 | --- | --- |
@@ -129,10 +152,3 @@ flowchart TD
 | 全库体检 | Codex / Claude Code 终端 |
 | 大规模重构 | Codex / Claude Code 终端 |
 | Obsidian 内部交互 | Claudian |
-
-## 初始化后的第一步
-
-* 把 3-5 条非敏感公开资料放入 `01-inbox/`
-* 使用 `obsidian-ingest` 处理当前 inbox 文件
-* 先给出入库计划，不要直接修改
-* 判断 duplicate / supplement / conflict / new-topic / needs-review

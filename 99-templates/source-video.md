@@ -4,8 +4,8 @@ type: source
 source_type: video
 platform: 
 status: inbox
-created: 2026-04-27
-updated: 2026-04-27
+created: "{{date}}"
+updated: "{{date}}"
 url: 
 author: 
 duration: 

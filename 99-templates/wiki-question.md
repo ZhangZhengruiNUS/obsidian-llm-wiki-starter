@@ -6,8 +6,8 @@ domain: []
 tags:
   - type/question
 aliases: []
-created: 2026-04-27
-updated: 2026-04-27
+created: "{{date}}"
+updated: "{{date}}"
 source_count: 0
 confidence: medium
 review: true
